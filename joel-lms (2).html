@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rise AI Lab — Joel Grimaldo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0f1117;
+            --surface: #191d27;
+            --surface-2: #1f2435;
+            --border: #2a2f3f;
+            --text: #e8eaf0;
+            --muted: #6b7280;
+            --accent: #4f8ef7;
+            --accent-dim: rgba(79,142,247,0.12);
+            --green: #34d399;
+            --green-dim: rgba(52,211,153,0.12);
+            --yellow: #fbbf24;
+            --yellow-dim: rgba(251,191,36,0.10);
+            --radius: 10px;
+            --mono: 'DM Mono', monospace;
+            --sans: 'DM Sans', sans-serif;
+        }
+
+        body {
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* ── Sidebar ── */
+        nav {
+            width: 220px;
+            min-width: 220px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 1.75rem 1rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .nav-logo {
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            color: var(--accent);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 0 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        nav a {
+            color: var(--muted);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.55rem 0.75rem;
+            border-radius: var(--radius);
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: color 0.15s, background 0.15s;
+        }
+
+        nav a:hover { color: var(--text); background: var(--surface-2); }
+        nav a.active { color: var(--text); background: var(--accent-dim); }
+
+        .nav-icon { font-size: 1rem; }
+
+        .nav-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 1rem 0;
+        }
+
+        .nav-stat {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.75rem;
+            color: var(--muted);
+            font-family: var(--mono);
+        }
+
+        .nav-stat span {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* ── Main ── */
+        main {
+            flex: 1;
+            padding: 2.5rem 2.5rem;
+            overflow-y: auto;
+            max-width: 860px;
+        }
+
+        .page-header {
+            margin-bottom: 2.25rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .page-header p {
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-top: 0.2rem;
+        }
+
+        /* ── Progress Card ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-label {
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            color: var(--muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 0.85rem;
+        }
+
+        .progress-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+            font-size: 0.8rem;
+        }
+
+        .progress-track {
+            height: 5px;
+            background: var(--surface-2);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 3%;
+            background: var(--accent);
+            border-radius: 99px;
+            transition: width 0.6s ease;
+        }
+
+        .hours-meta {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .hours-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+        }
+
+        .hours-stat .val {
+            font-family: var(--mono);
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .hours-stat .key {
+            font-size: 0.72rem;
+            color: var(--muted);
+        }
+
+        /* ── Phase Cards ── */
+        .phases {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .phase-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.5rem;
+        }
+
+        .phase-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .badge {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            font-weight: 500;
+            padding: 0.2rem 0.55rem;
+            border-radius: 99px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .badge-green { background: var(--green-dim); color: var(--green); }
+        .badge-yellow { background: var(--yellow-dim); color: var(--yellow); }
+
+        .phase-card h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .phase-card p {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 0.85rem;
+        }
+
+        .phase-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            margin-bottom: 1rem;
+        }
+
+        .phase-links a {
+            color: var(--accent);
+            font-size: 0.8rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .phase-links a::before {
+            content: '→';
+            font-size: 0.75rem;
+            opacity: 0.6;
+        }
+
+        .phase-links a:hover { text-decoration: underline; }
+
+        .check-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .check-list label {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        .check-list input[type="checkbox"] {
+            accent-color: var(--accent);
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+
+        .check-list label:has(input:checked) { color: var(--text); }
+
+        /* ── Hour Logger ── */
+        .logger-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 2fr auto;
+            gap: 0.75rem;
+            align-items: end;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .field-group label {
+            font-size: 0.72rem;
+            color: var(--muted);
+            font-family: var(--mono);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        input[type="date"],
+        input[type="number"],
+        input[type="text"] {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 0.85rem;
+            padding: 0.55rem 0.75rem;
+            width: 100%;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        input:focus { border-color: var(--accent); }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.5);
+            cursor: pointer;
+        }
+
+        .log-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.55rem 1.1rem;
+            font-family: var(--sans);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: opacity 0.15s;
+        }
+
+        .log-btn:hover { opacity: 0.85; }
+
+        /* ── Log History ── */
+        #log-history {
+            margin-top: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .log-entry {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--surface-2);
+            border-radius: 8px;
+            padding: 0.55rem 1rem;
+            font-size: 0.8rem;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+
+        .log-date { font-family: var(--mono); color: var(--muted); min-width: 90px; }
+        .log-hours { color: var(--accent); font-weight: 600; min-width: 40px; }
+        .log-note { color: var(--text); }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-logo">Rise AI Lab</div>
+    <a href="#" class="active"><span class="nav-icon">⬛</span> Dashboard</a>
+    <a href="#phase1"><span class="nav-icon">📁</span> Phase 1: Repos</a>
+    <a href="#phase2"><span class="nav-icon">⚙️</span> Phase 2: Tech Stack</a>
+    <a href="#phase3"><span class="nav-icon">🚀</span> Phase 3: Deployment</a>
+    <a href="#phase4"><span class="nav-icon">📋</span> Phase 4: Playbook</a>
+    <div class="nav-divider"></div>
+    <div class="nav-stat">Hours: <span id="nav-hours">1.5</span> / 50</div>
+</nav>
+
+<main>
+    <div class="page-header">
+        <h1>Joel Grimaldo</h1>
+        <p>AI Web Solutions for Local Business</p>
+    </div>
+
+    <div class="card">
+        <div class="card-label">Overall Progress</div>
+        <div class="progress-row">
+            <span style="color: var(--muted)">3% complete</span>
+            <span style="font-family: var(--mono); font-size: 0.75rem; color: var(--muted)">48.5 hrs remaining</span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progress-bar"></div>
+        </div>
+        <div class="hours-meta">
+            <div class="hours-stat">
+                <span class="val" id="hours-logged">1.5</span>
+                <span class="key">hours logged</span>
+            </div>
+            <div class="hours-stat">
+                <span class="val" id="hours-left">48.5</span>
+                <span class="key">hours left</span>
+            </div>
+            <div class="hours-stat">
+                <span class="val">50</span>
+                <span class="key">total required</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="phases">
+        <div class="phase-card" id="phase1">
+            <div class="phase-header">
+                <span class="badge badge-green">Phase 1</span>
+                <h4>The Repository Engine</h4>
+            </div>
+            <p>Mastering Git, GitHub, and local environments.</p>
+            <ul class="phase-links">
+                <li><a href="https://skills.github.com/" target="_blank">GitHub Skills Course</a></li>
+                <li><a href="https://product.hubspot.com/blog/git-and-github-tutorial-for-beginners" target="_blank">Git Beginner's Guide</a></li>
+            </ul>
+            <div class="check-list">
+                <label><input type="checkbox"> Set up VS Code & Git</label>
+                <label><input type="checkbox"> Push first README.md</label>
+            </div>
+        </div>
+
+        <div class="phase-card" id="phase2">
+            <div class="phase-header">
+                <span class="badge badge-yellow">Phase 2</span>
+                <h4>Next.js & Tailwind</h4>
+            </div>
+            <p>Building the actual site with AI assistance.</p>
+            <ul class="phase-links">
+                <li><a href="https://nextjs.org/learn" target="_blank">Next.js Foundations</a></li>
+                <li><a href="https://v2.tailwindcss.com/docs" target="_blank">Tailwind Documentation</a></li>
+            </ul>
+            <div class="check-list">
+                <label><input type="checkbox"> Init Next.js Project</label>
+                <label><input type="checkbox"> Connect Tailwind CSS</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="phases">
+        <div class="phase-card" id="phase3">
+            <div class="phase-header">
+                <span class="badge" style="background:rgba(167,139,250,0.12);color:#a78bfa;">Phase 3</span>
+                <h4>Deployment</h4>
+            </div>
+            <p>Shipping the site live with Vercel and a custom domain.</p>
+            <ul class="phase-links">
+                <li><a href="https://vercel.com/docs" target="_blank">Vercel Documentation</a></li>
+                <li><a href="https://nextjs.org/docs/deployment" target="_blank">Next.js Deployment Guide</a></li>
+            </ul>
+            <div class="check-list">
+                <label><input type="checkbox"> Connect GitHub repo to Vercel</label>
+                <label><input type="checkbox"> Deploy to production URL</label>
+                <label><input type="checkbox"> Configure custom domain</label>
+            </div>
+        </div>
+
+        <div class="phase-card" id="phase4">
+            <div class="phase-header">
+                <span class="badge" style="background:rgba(251,113,133,0.12);color:#fb7185;">Phase 4</span>
+                <h4>The Playbook</h4>
+            </div>
+            <p>Documenting the process so it can be repeated for any client.</p>
+            <ul class="phase-links">
+                <li><a href="https://www.notion.so/templates" target="_blank">Notion Templates</a></li>
+                <li><a href="https://github.com/readme/guides/templates" target="_blank">README Best Practices</a></li>
+            </ul>
+            <div class="check-list">
+                <label><input type="checkbox"> Write project README</label>
+                <label><input type="checkbox"> Document client handoff steps</label>
+                <label><input type="checkbox"> Create reusable template repo</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-label">Hour Logger</div>
+        <div class="logger-grid">
+            <div class="field-group">
+                <label>Date</label>
+                <input type="date" id="log-date">
+            </div>
+            <div class="field-group">
+                <label>Hours</label>
+                <input type="number" id="log-hrs" placeholder="e.g. 2.5" min="0.25" step="0.25">
+            </div>
+            <div class="field-group">
+                <label>What did you learn?</label>
+                <input type="text" id="log-note" placeholder="Brief note…">
+            </div>
+            <button class="log-btn" onclick="logHours()">Log</button>
+        </div>
+        <div id="log-history"></div>
+    </div>
+</main>
+
+<script>
+    let totalLogged = 1.5;
+    const TOTAL = 50;
+
+    // Set today's date as default
+    document.getElementById('log-date').valueAsDate = new Date();
+
+    function updateProgress() {
+        const pct = Math.min((totalLogged / TOTAL) * 100, 100);
+        document.getElementById('progress-bar').style.width = pct + '%';
+        document.getElementById('hours-logged').textContent = totalLogged;
+        document.getElementById('hours-left').textContent = Math.max(TOTAL - totalLogged, 0);
+        document.getElementById('nav-hours').textContent = totalLogged;
+        document.querySelector('.progress-row span').textContent = Math.round(pct) + '% complete';
+    }
+
+    function logHours() {
+        const date = document.getElementById('log-date').value;
+        const hrs = parseFloat(document.getElementById('log-hrs').value);
+        const note = document.getElementById('log-note').value.trim();
+
+        if (!date || isNaN(hrs) || hrs <= 0 || !note) return;
+
+        totalLogged = Math.round((totalLogged + hrs) * 100) / 100;
+        updateProgress();
+
+        const history = document.getElementById('log-history');
+        const entry = document.createElement('div');
+        entry.className = 'log-entry';
+        entry.innerHTML = `
+            <span class="log-date">${date}</span>
+            <span class="log-hours">+${hrs}h</span>
+            <span class="log-note">${note}</span>
+        `;
+        history.prepend(entry);
+
+        document.getElementById('log-hrs').value = '';
+        document.getElementById('log-note').value = '';
+    }
+
+    document.getElementById('log-note').addEventListener('keydown', e => {
+        if (e.key === 'Enter') logHours();
+    });
+
+    // Fix anchor nav — main has overflow-y:auto so browser can't scroll it via href anchors
+    document.querySelectorAll('nav a[href^="#"]').forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            const id = link.getAttribute('href').slice(1);
+            const target = document.getElementById(id);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            link.classList.add('active');
+        });
+    });
+
+    updateProgress();
+</script>
+</body>
+</html>
